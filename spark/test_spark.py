@@ -1,34 +1,12 @@
 """Small check that Spark works on this laptop and can save a Parquet file."""
 
-import os
-import sys
 from pathlib import Path
 
-from pyspark.sql import SparkSession
-
-# Make Spark use the same Python that runs this script (the one in .venv).
-os.environ["PYSPARK_PYTHON"] = sys.executable
-os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
-
-# On Windows, Spark needs winutils.exe and hadoop.dll to save files.
-# This only affects this script, not the rest of the computer.
-if os.name == "nt":
-    os.environ["HADOOP_HOME"] = r"C:\hadoop"
-    os.environ["PATH"] = r"C:\hadoop\bin" + os.pathsep + os.environ["PATH"]
+from spark_session import get_spark
 
 OUTPUT = Path(__file__).resolve().parent.parent / "data" / "processed" / "spark_test"
 
-spark = (
-    SparkSession.builder.appName("spark-test")
-    .master("local[2]")  # use 2 CPU cores
-    .config("spark.driver.memory", "1g")  # keep memory low (8GB laptop)
-    .config("spark.driver.host", "127.0.0.1")  # stay on this computer
-    .config("spark.driver.bindAddress", "127.0.0.1")
-    .config("spark.sql.shuffle.partitions", "2")
-    .config("spark.ui.enabled", "false")
-    .getOrCreate()
-)
-spark.sparkContext.setLogLevel("ERROR")
+spark = get_spark("spark-test")
 
 try:
     # Part 1: make a tiny table and count events per type.
