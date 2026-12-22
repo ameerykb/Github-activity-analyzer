@@ -20,11 +20,11 @@ def get_spark(app_name):
 
     spark = (
         SparkSession.builder.appName(app_name)
-        .master("local[2]")  # use 2 CPU cores
-        .config("spark.driver.memory", "1g")  # keep memory low (8GB laptop)
+        .master("local[4]")  # use 4 CPU cores
+        .config("spark.driver.memory", "2g")  # leaves room for other apps (16GB laptop)
         .config("spark.driver.host", "127.0.0.1")  # stay on this computer
         .config("spark.driver.bindAddress", "127.0.0.1")
-        .config("spark.sql.shuffle.partitions", "2")  # few parts for small data
+        .config("spark.sql.shuffle.partitions", "4")  # few parts for small data
         .config("spark.sql.session.timeZone", "UTC")  # GH Archive times are UTC
         .config("spark.ui.enabled", "false")
         .getOrCreate()
