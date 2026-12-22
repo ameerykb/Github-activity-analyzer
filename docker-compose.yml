@@ -39,5 +39,31 @@ services:
       backend:
         condition: service_healthy
 
+  # Only starts when asked for: docker compose --profile airflow up -d
+  airflow:
+    build: ./airflow
+    profiles: ["airflow"]
+    command: standalone
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/project/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${AIRFLOW_PORT:-8081}:8080"
+    volumes:
+      - ./airflow/dags:/opt/project/dags:ro
+      - ./spark:/opt/project/spark:ro
+      - ./database:/opt/project/database:ro
+      - ./data:/opt/project/data
+      - airflow_home:/opt/airflow
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db_data:
+  airflow_home:
