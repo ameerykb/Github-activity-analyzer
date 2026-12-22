@@ -71,6 +71,7 @@ class LanguageGrowth(BaseModel):
     late_share_pct: float
     change_points: float
     growth_pct: float
+    is_small: bool
 
 
 class Repo(BaseModel):
@@ -147,16 +148,20 @@ def language_trends(
 
 @app.get("/api/languages/growth")
 def language_growth(
-    query: Db, include_bots: IncludeBots = True, limit: Limit = 10
+    query: Db,
+    include_bots: IncludeBots = True,
+    direction: Literal["up", "down"] = "up",
+    limit: Limit = 10,
 ) -> list[LanguageGrowth]:
-    """Languages whose share grew the most, comparing Jan-Mar with Jul-Sep."""
+    """Languages whose share grew (up) or fell (down) the most, Jan-Mar to Jul-Sep."""
+    sign = 1 if direction == "up" else -1
     return query(
         """
         SELECT * FROM language_growth
-        WHERE include_bots = %s AND growth_pct > 0
-        ORDER BY growth_pct DESC, language LIMIT %s
+        WHERE include_bots = %(bots)s AND growth_pct * %(sign)s > 0
+        ORDER BY growth_pct * %(sign)s DESC, language LIMIT %(limit)s
         """,
-        (include_bots, limit),
+        {"bots": include_bots, "sign": sign, "limit": limit},
     )
 
 

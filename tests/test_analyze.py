@@ -49,6 +49,12 @@ def test_growth_ignores_small_languages(make):
     assert {r.language for r in analyze.language_growth(events, 5).collect()} == {"Go"}
 
 
+def test_small_languages_are_marked_by_their_number_of_pull_requests(make):
+    events = make([pr(1, "Go")] * 3 + [pr(8, "Go")] * 3 + [pr(1, "Zig")] * 3 + [pr(8, "Zig")] * 2)
+    rows = analyze.language_growth(events, min_prs=2, small=6).where("include_bots").collect()
+    assert {r.language: r.is_small for r in rows} == {"Go": False, "Zig": True}
+
+
 def test_renamed_repo_is_counted_once_with_its_newest_name(make):
     events = make([pr(1, "Go", name="old/name"), pr(8, "Go", name="new/name", user="bob")])
     row = analyze.top_repos(events).where("include_bots AND ranked_by = 'users'").collect()

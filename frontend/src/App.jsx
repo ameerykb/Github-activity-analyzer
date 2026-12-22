@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { loadAll } from './api.js'
-import { BotShareChart, GrowthChart, TrendChart } from './charts.jsx'
+import { BotShareChart, ChangeChart, TrendChart } from './charts.jsx'
 import { formatCompact, formatGrowth, formatMonth, formatNumber, formatPercent } from './format.js'
 
 const SERIES = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--series-${n})`)
@@ -62,6 +62,46 @@ function Tile({ label, value }) {
       <div className="tile-label">{label}</div>
       <div className="tile-value">{value}</div>
     </div>
+  )
+}
+
+function SmallNote({ rows, color }) {
+  if (!rows.some((r) => r.is_small)) return null
+  return (
+    <p className="small-note">
+      <span className="swatch" style={{ background: `var(--${color}-small)` }} />* small language, may be chance
+    </p>
+  )
+}
+
+function LanguageChanges({ growing, shrinking, who }) {
+  const all = [...growing, ...shrinking]
+  const max = Math.max(...all.map((r) => Math.abs(r.growth_pct)))
+  return (
+    <Card
+      title="Fastest growing languages"
+      note={`How much each language's share changed from Jan–Mar to Jul–Sep. Very small languages are left out. ${who}`}
+    >
+      {growing.length ? <ChangeChart rows={growing} max={max} color="up" /> : <p>No language grew in this view.</p>}
+      <SmallNote rows={growing} color="up" />
+      {shrinking.length > 0 && (
+        <>
+          <h3>Losing the most share</h3>
+          <ChangeChart rows={shrinking} max={max} color="down" />
+          <SmallNote rows={shrinking} color="down" />
+        </>
+      )}
+      <DataTable
+        rows={all}
+        columns={[
+          { label: 'Language', text: true, value: (r) => (r.is_small ? `${r.language} *` : r.language) },
+          { label: 'Jan–Mar', value: (r) => formatPercent(r.early_share_pct, 2) },
+          { label: 'Jul–Sep', value: (r) => formatPercent(r.late_share_pct, 2) },
+          { label: 'Change', value: (r) => formatGrowth(r.growth_pct) },
+          { label: 'Pull requests', value: (r) => formatNumber(r.early_prs + r.late_prs) },
+        ]}
+      />
+    </Card>
   )
 }
 
@@ -150,21 +190,7 @@ function Dashboard({ data }) {
       </Card>
 
       <div className="columns">
-        <Card
-          title="Fastest growing languages"
-          note={`How much each language's share grew from Jan–Mar to Jul–Sep. Very small languages are left out. ${who}`}
-        >
-          {view.growth.length ? <GrowthChart rows={view.growth} /> : <p>No language grew in this view.</p>}
-          <DataTable
-            rows={view.growth}
-            columns={[
-              { label: 'Language', text: true, value: (r) => r.language },
-              { label: 'Jan–Mar', value: (r) => formatPercent(r.early_share_pct, 2) },
-              { label: 'Jul–Sep', value: (r) => formatPercent(r.late_share_pct, 2) },
-              { label: 'Growth', value: (r) => formatGrowth(r.growth_pct) },
-            ]}
-          />
-        </Card>
+        <LanguageChanges growing={view.growing} shrinking={view.shrinking} who={who} />
 
         <Card title="Top repositories" note={`Users are accounts that did more than give the repository a star. ${who}`}>
           <Repos repos={view.repos} />

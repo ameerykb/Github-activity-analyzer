@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS language_growth (
     late_share_pct  numeric(7, 4)  NOT NULL,
     change_points   numeric(7, 4)  NOT NULL,
     growth_pct      numeric(12, 2) NOT NULL,
+    is_small        boolean        NOT NULL, -- few pull requests, so the change may be chance
     PRIMARY KEY (include_bots, language)
 );
 

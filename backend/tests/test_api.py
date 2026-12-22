@@ -21,7 +21,8 @@ INSERT INTO language_by_month VALUES
     ('2025-02-01', true, 'Go', 10, 20), ('2025-02-01', true, 'Rust', 40, 80),
     ('2025-01-01', false, 'Rust', 5, 100);
 INSERT INTO language_growth VALUES
-    (true, 'Go', 60, 10, 60, 20, -40, -66.67), (true, 'Rust', 5, 40, 5, 80, 75, 1500);
+    (true, 'Go', 60, 10, 60, 20, -40, -66.67, false),
+    (true, 'C', 60, 50, 60, 54, -6, -10, false), (true, 'Rust', 5, 40, 5, 80, 75, 1500, true);
 INSERT INTO top_repos VALUES (true, 'users', 1, 9, 'a/b', 50, 2, 3),
     (true, 'users', 2, 8, 'c/d', 40, 1, 1), (true, 'events', 1, 7, 'e/f', 900, 0, 1);
 INSERT INTO event_types_by_month VALUES ('2025-01-01', true, 'PushEvent', 7, 100);
@@ -71,7 +72,14 @@ def test_bot_filter(client):
 
 
 def test_growth_shows_only_growing_languages(client):
-    assert [r["language"] for r in get(client, "/api/languages/growth")] == ["Rust"]
+    rows = get(client, "/api/languages/growth")
+    assert [(r["language"], r["is_small"]) for r in rows] == [("Rust", True)]
+
+
+def test_languages_losing_share_start_with_the_biggest_loss(client):
+    rows = get(client, "/api/languages/growth?direction=down")
+    assert [r["language"] for r in rows] == ["Go", "C"]
+    assert client.get("/api/languages/growth?direction=sideways").status_code == 422
 
 
 def test_repos_and_events(client):

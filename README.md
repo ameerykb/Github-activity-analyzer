@@ -109,7 +109,7 @@ python -m pytest backend/tests
 - **The files have about a third fewer events from June.** The data source started missing many more events on 23 May 2025. See [below](#why-are-there-fewer-events-from-june). Compare shares (%), not raw counts.
 - **Language means the main language of the repository**, not the language of the code in the pull request. Between 12% and 13% of the pull requests opened by people have no language. They are counted as "Unknown" and are not shown on the charts.
 - **The bot rule is simple.** An account is a bot if its name ends in `[bot]`, or if it is one of the Amazon test accounts, like `aws-aemilia-pdx`. Many other scripts run under normal accounts, so the real share of automatic activity is higher.
-- **Languages with fewer than 500 opened pull requests** in the two periods together are left out of the growth list.
+- **Languages with fewer than 500 opened pull requests** in the two periods together are left out of the growth charts. Languages with fewer than 1,000 are shown in a fainter color with a star (*), because their change may be chance.
 
 ## Why are there fewer events from June?
 
@@ -150,7 +150,8 @@ These are the changes in share, for people only:
 | JavaScript | +3% | +2% | +2% | +8% | No clear change |
 
 - **Python's jump is at the same time as the data problem, but AI tools explain much of it.** Pull requests from branches starting with `codex/`, the name OpenAI's Codex tool uses, went from 0% in May to 12.1% in June. Many of them are in Python. Without AI tools, Python's growth falls from 17% to 7%.
-- **Smaller languages are too close to call.** HCL, Dart, Vue and Swift are on the growth chart, but their changes are not the same across the four hours of the day, so they may be chance.
+- **Smaller languages are too close to call.** HCL, Dart, Vue and Swift are on the growth chart with a star (*). They have few pull requests, and their changes are not the same across the four hours of the day, so they may be chance.
+- **Ruby, C and Jupyter Notebook also lost share**, by 26%, 18% and 15%. They fell in all four hours of the day.
 
 I made these checks once, by hand. They are not part of the workflow. The dashboard leaves out the Amazon test accounts when bots are off, but it still includes pull requests made with AI tools.
 

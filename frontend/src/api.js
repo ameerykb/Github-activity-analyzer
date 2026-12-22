@@ -8,13 +8,14 @@ async function get(path) {
 }
 
 async function loadView(includeBots) {
-  const [trends, growth, reposByUsers, reposByEvents] = await Promise.all([
+  const [trends, growing, shrinking, reposByUsers, reposByEvents] = await Promise.all([
     get(`/languages/trends?limit=6&include_bots=${includeBots}`),
-    get(`/languages/growth?limit=10&include_bots=${includeBots}`),
+    get(`/languages/growth?direction=up&limit=10&include_bots=${includeBots}`),
+    get(`/languages/growth?direction=down&limit=5&include_bots=${includeBots}`),
     get(`/repos/top?limit=10&ranked_by=users&include_bots=${includeBots}`),
     get(`/repos/top?limit=10&ranked_by=events&include_bots=${includeBots}`),
   ])
-  return { trends, growth, repos: { users: reposByUsers, events: reposByEvents } }
+  return { trends, growing, shrinking, repos: { users: reposByUsers, events: reposByEvents } }
 }
 
 // The tables are tiny, so load both filter settings at once.

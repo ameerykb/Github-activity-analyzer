@@ -17,6 +17,10 @@
   --series-6: #008a17;
   --series-7: #6a4ce2;
   --series-8: #ec4647;
+  --up: #257de0;
+  --up-small: #84b9f3;
+  --down: #ec4647;
+  --down-small: #f29a9a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,6 +43,10 @@
     --series-6: #0aac23;
     --series-7: #9887ef;
     --series-8: #eb6263;
+    --up: #338ced;
+    --up-small: #1757ac;
+    --down: #eb6263;
+    --down-small: #8f3b3c;
   }
 }
 
@@ -62,7 +70,10 @@ main {
 
 h1 { margin: 0; font-size: 28px; line-height: 1.2; }
 h2 { margin: 0; font-size: 17px; }
+h3 { margin: 20px 0 8px; font-size: 15px; }
 header p { margin: 8px 0 0; }
+.small-note { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); }
+.swatch { width: 12px; height: 12px; border-radius: 3px; }
 a { color: var(--link); }
 .sample, .note { color: var(--text-secondary); max-width: 75ch; }
 .sample strong { color: var(--text-primary); }

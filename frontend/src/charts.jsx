@@ -2,6 +2,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   LabelList,
   Legend,
   Line,
@@ -73,29 +74,39 @@ export function TrendChart({ months, languages, colors }) {
   )
 }
 
-export function GrowthChart({ rows }) {
+// Bars show the size of the change, so both charts can use the same scale (max).
+export function ChangeChart({ rows, max, color }) {
+  const data = rows.map((row) => ({
+    ...row,
+    size: Math.abs(row.growth_pct),
+    label: row.is_small ? `${row.language} *` : row.language,
+  }))
   return (
     <ResponsiveContainer width="100%" height={rows.length * 34 + 16}>
-      <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 56, bottom: 0, left: 0 }}>
-        <XAxis type="number" hide domain={[0, 'dataMax']} />
-        <YAxis type="category" dataKey="language" tick={tick} axisLine={axisLine} tickLine={false} width={116} interval={0} />
+      <BarChart data={data} layout="vertical" margin={{ top: 0, right: 56, bottom: 0, left: 0 }}>
+        <XAxis type="number" hide domain={[0, max]} />
+        <YAxis type="category" dataKey="label" tick={tick} axisLine={axisLine} tickLine={false} width={124} interval={0} />
         <Tooltip
           cursor={{ fill: 'var(--hover)' }}
           content={({ active, payload }) => {
             const row = payload?.[0]?.payload
             return active && row ? (
               <TooltipBox
-                title={row.language}
+                title={row.is_small ? `${row.language} (small language, may be chance)` : row.language}
                 rows={[
-                  { label: 'growth in share', value: formatGrowth(row.growth_pct) },
+                  { label: 'change in share', value: formatGrowth(row.growth_pct) },
                   { label: 'share in Jan–Mar', value: formatPercent(row.early_share_pct, 2) },
                   { label: 'share in Jul–Sep', value: formatPercent(row.late_share_pct, 2) },
+                  { label: 'pull requests', value: formatNumber(row.early_prs + row.late_prs) },
                 ]}
               />
             ) : null
           }}
         />
-        <Bar dataKey="growth_pct" fill="var(--series-1)" barSize={18} radius={[0, 4, 4, 0]} isAnimationActive={false}>
+        <Bar dataKey="size" barSize={18} radius={[0, 4, 4, 0]} isAnimationActive={false}>
+          {data.map((row) => (
+            <Cell key={row.language} fill={`var(--${color}${row.is_small ? '-small' : ''})`} />
+          ))}
           <LabelList dataKey="growth_pct" position="right" formatter={formatGrowth} fill="var(--text-primary)" fontSize={12} />
         </Bar>
       </BarChart>

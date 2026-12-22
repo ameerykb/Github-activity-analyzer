@@ -25,6 +25,8 @@ LATE = ("2025-07-01", "2025-09-01")
 
 # Ignore languages with fewer opened pull requests than this (early + late).
 MIN_PULL_REQUESTS = 500
+# Mark languages below this as small: with so few, a change of 10% or more may be chance.
+SMALL_LANGUAGE = 1000
 TOP_REPOS = 20
 
 
@@ -59,7 +61,7 @@ def language_by_month(events):
     )
 
 
-def language_growth(events, min_prs=MIN_PULL_REQUESTS):
+def language_growth(events, min_prs=MIN_PULL_REQUESTS, small=SMALL_LANGUAGE):
     period = F.when(F.col("month").between(*EARLY), "early").when(
         F.col("month").between(*LATE), "late"
     )
@@ -83,6 +85,7 @@ def language_growth(events, min_prs=MIN_PULL_REQUESTS):
         .withColumn(
             "growth_pct", F.round(F.expr("100 * (try_divide(late_share_pct, early_share_pct) - 1)"), 2)
         )
+        .withColumn("is_small", F.col("early_prs") + F.col("late_prs") < small)
         .orderBy("include_bots", F.desc("growth_pct"), "language")
     )
 
