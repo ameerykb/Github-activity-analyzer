@@ -208,6 +208,10 @@ export default function App() {
           on the second Wednesday of each month. Data from{' '}
           <a href="https://www.gharchive.org/" target="_blank" rel="noreferrer">GH Archive</a>.
         </p>
+        <p className="sample">
+          <strong>Good to know.</strong> GH Archive missed many events from 23 May 2025, so compare shares (%), not
+          totals. Python’s rise is partly linked to AI coding tools.
+        </p>
       </header>
 
       {state.status === 'loading' && <p role="status">Loading…</p>}

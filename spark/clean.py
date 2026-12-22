@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pyspark.sql import functions as F
 
+from bots import is_bot
 from spark_session import get_spark
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -55,7 +56,7 @@ def clean_events(raw):
                 is_pr,
                 F.when(language.isNull() | (language == ""), "Unknown").otherwise(language),
             ).alias("pr_language"),
-            F.coalesce(F.lower("actor.login").endswith("[bot]"), F.lit(False)).alias("is_bot"),
+            is_bot(F.col("actor.login")).alias("is_bot"),
             F.to_date("created_at").alias("event_date"),
         )
         .dropDuplicates(["event_id"])
