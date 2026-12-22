@@ -6,7 +6,7 @@ from pyspark.sql import functions as F
 
 from spark_session import get_spark
 
-INPUT = Path(__file__).resolve().parent.parent / "data" / "raw" / "2025-09-10-15.json.gz"
+INPUT = Path(__file__).resolve().parent.parent / "data" / "sample" / "2025-09-10-15.json.gz"
 
 # List only the fields we need. Spark then skips the rest, which saves memory.
 SCHEMA = """
