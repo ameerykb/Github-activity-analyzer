@@ -1,144 +1,122 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  LabelList,
-  Legend,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
-import { formatGrowth, formatMonth, formatNumber, formatPercent } from './format.js'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, usePlotArea } from 'recharts'
+import { colorOf, useMedia } from './data.js'
+import { formatGrowth, formatMonth, formatPercent } from './format.js'
 
-const tick = { fill: 'var(--text-secondary)', fontSize: 12 }
-const axisLine = { stroke: 'var(--axis)' }
+const LABEL_GAP = 19
+const tick = { fill: 'var(--text-soft)', fontSize: 13 }
 
-function TooltipBox({ title, rows }) {
+// Names at the end of each line. Labels that would overlap are moved apart.
+function EndLabels({ row, languages, max, spotlight, compact }) {
+  const plot = usePlotArea()
+  if (!plot) return null
+  const labels = languages
+    .map((name) => ({ name, value: row.shares[name] ?? 0 }))
+    .sort((a, b) => b.value - a.value)
+    .map((l) => ({ ...l, y: plot.y + plot.height * (1 - l.value / max) }))
+  labels.forEach((l, i) => { l.at = i ? Math.max(l.y, labels[i - 1].at + LABEL_GAP) : l.y })
+  const over = labels.at(-1).at - (plot.y + plot.height - 2)
+  if (over > 0) {
+    labels.at(-1).at -= over
+    for (let i = labels.length - 2; i >= 0; i--) labels[i].at = Math.min(labels[i].at, labels[i + 1].at - LABEL_GAP)
+  }
+  const x = plot.x + plot.width
   return (
-    <div className="tooltip">
-      <div className="tooltip-title">{title}</div>
-      {rows.map((row) => (
-        <div className="tooltip-row" key={row.label}>
-          {row.color && <span className="line-key" style={{ background: row.color }} />}
-          <strong>{row.value}</strong>
-          <span>{row.label}</span>
-        </div>
+    <g className="end-labels">
+      {labels.map((l) => (
+        <g key={l.name} opacity={spotlight && spotlight !== l.name ? 0.3 : 1}>
+          <path d={`M${x + 1},${l.y}L${x + 9},${l.at}`} stroke={colorOf(l.name)} strokeWidth="1.5" fill="none" />
+          <text dy="0.35em" style={{ transform: `translate(${x + 13}px, ${l.at}px)` }}>
+            {l.name}{!compact && <tspan className="num" dx="6">{formatPercent(l.value)}</tspan>}
+          </text>
+        </g>
       ))}
+    </g>
+  )
+}
+
+export function TrendChart({ view, height = 380, spotlight = null }) {
+  const phone = useMedia('(max-width: 640px)')
+  const { months, languages } = view
+  const highest = Math.max(...months.flatMap((m) => Object.values(m.shares)))
+  const step = highest > 25 ? 15 : 5
+  const max = Math.ceil(highest / step) * step
+  const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step)
+  return (
+    <div className="trend">
+      <ResponsiveContainer width="100%" height={phone ? 320 : height}>
+        <LineChart data={months} margin={{ top: 10, right: phone ? 84 : 142, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--grid)" />
+          <XAxis dataKey="month" tickFormatter={formatMonth} interval={phone ? 1 : 0} tick={tick} axisLine={{ stroke: 'var(--axis)' }} tickLine={false} height={28} tickMargin={8} />
+          <YAxis domain={[0, max]} ticks={ticks} tickFormatter={(v) => `${v}%`} tick={tick} axisLine={false} tickLine={false} width={40} />
+          <Tooltip
+            cursor={{ stroke: 'var(--axis)' }}
+            isAnimationActive={false}
+            content={({ active, payload, label }) =>
+              active && payload?.length ? (
+                <div className="tooltip">
+                  <div>{formatMonth(label)} 2025</div>
+                  {[...payload].sort((a, b) => b.value - a.value).map((p) => (
+                    <div className="tooltip-row" key={p.name}>
+                      <i style={{ background: p.color }} />{p.name}<span className="num">{formatPercent(p.value)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null
+            }
+          />
+          {languages.map((name) => (
+            <Line
+              key={name}
+              name={name}
+              dataKey={(row) => row.shares[name] ?? 0}
+              stroke={colorOf(name)}
+              strokeOpacity={spotlight && spotlight !== name ? 0.2 : 1}
+              strokeWidth={spotlight === name ? 4 : 2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              dot={false}
+              activeDot={{ r: 4.5, stroke: 'var(--surface)', strokeWidth: 2 }}
+              isAnimationActive={false}
+            />
+          ))}
+          <EndLabels row={months.at(-1)} languages={languages} max={max} spotlight={spotlight} compact={phone} />
+        </LineChart>
+      </ResponsiveContainer>
     </div>
   )
 }
 
-export function TrendChart({ months, languages, colors }) {
+const digits = (r) => (r.early_share_pct < 1 ? 2 : 1)
+// One row per language: name, bar, change, and the two shares it comes from.
+export function Changes({ rows, max, spotlight }) {
   return (
-    <ResponsiveContainer width="100%" height={340}>
-      <LineChart data={months} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-        <CartesianGrid vertical={false} stroke="var(--grid)" />
-        <XAxis dataKey="month" tickFormatter={formatMonth} tick={tick} axisLine={axisLine} tickLine={false} />
-        <YAxis tickFormatter={(v) => `${v}%`} tick={tick} axisLine={false} tickLine={false} width={44} />
-        <Tooltip
-          cursor={{ stroke: 'var(--axis)' }}
-          content={({ active, payload, label }) =>
-            active && payload?.length ? (
-              <TooltipBox
-                title={`${formatMonth(label)} 2025`}
-                rows={[...payload]
-                  .sort((a, b) => b.value - a.value)
-                  .map((p) => ({ label: p.name, value: formatPercent(p.value), color: p.color }))}
-              />
-            ) : null
-          }
-        />
-        <Legend
-          itemSorter={null}
-          iconType="plainline"
-          formatter={(name) => <span className="legend-text">{name}</span>}
-        />
-        {languages.map((language) => (
-          <Line
-            key={language}
-            name={language}
-            dataKey={(row) => row.shares[language] ?? 0}
-            stroke={colors[language]}
-            strokeWidth={2}
-            dot={false}
-            activeDot={{ r: 4, stroke: 'var(--surface)', strokeWidth: 2 }}
-            isAnimationActive={false}
-          />
-        ))}
-      </LineChart>
-    </ResponsiveContainer>
+    <ul className="changes">
+      {rows.map((r) => (
+        <li key={r.language} className={r.is_small ? 'small' : ''} style={{ '--c': colorOf(r.language), opacity: spotlight && spotlight !== r.language ? 0.45 : 1 }}>
+          <span className="name">{r.language}{r.is_small && ' *'}</span>
+          <span className="bar-box"><span className="bar" style={{ width: `${(100 * Math.abs(r.growth_pct)) / max}%` }} /></span>
+          <span className="num change">{formatGrowth(r.growth_pct)}</span>
+          <span className="num shares">{formatPercent(r.early_share_pct, digits(r))} to {formatPercent(r.late_share_pct, digits(r))}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
+export const biggest = (view) => Math.max(...[...view.growing, ...view.shrinking].map((r) => Math.abs(r.growth_pct)))
+export const SmallNote = ({ rows }) =>
+  rows.some((r) => r.is_small) ? <p className="small-note"><i aria-hidden="true" />* small language, may be chance</p> : null
 
-// Bars show the size of the change, so both charts can use the same scale (max).
-export function ChangeChart({ rows, max, color }) {
-  const data = rows.map((row) => ({
-    ...row,
-    size: Math.abs(row.growth_pct),
-    label: row.is_small ? `${row.language} *` : row.language,
-  }))
+export function BotMonths({ rows }) {
+  const most = Math.max(...rows.map((r) => r.events_share_pct))
   return (
-    <ResponsiveContainer width="100%" height={rows.length * 34 + 16}>
-      <BarChart data={data} layout="vertical" margin={{ top: 0, right: 56, bottom: 0, left: 0 }}>
-        <XAxis type="number" hide domain={[0, max]} />
-        <YAxis type="category" dataKey="label" tick={tick} axisLine={axisLine} tickLine={false} width={124} interval={0} />
-        <Tooltip
-          cursor={{ fill: 'var(--hover)' }}
-          content={({ active, payload }) => {
-            const row = payload?.[0]?.payload
-            return active && row ? (
-              <TooltipBox
-                title={row.is_small ? `${row.language} (small language, may be chance)` : row.language}
-                rows={[
-                  { label: 'change in share', value: formatGrowth(row.growth_pct) },
-                  { label: 'share in Jan–Mar', value: formatPercent(row.early_share_pct, 2) },
-                  { label: 'share in Jul–Sep', value: formatPercent(row.late_share_pct, 2) },
-                  { label: 'pull requests', value: formatNumber(row.early_prs + row.late_prs) },
-                ]}
-              />
-            ) : null
-          }}
-        />
-        <Bar dataKey="size" barSize={18} radius={[0, 4, 4, 0]} isAnimationActive={false}>
-          {data.map((row) => (
-            <Cell key={row.language} fill={`var(--${color}${row.is_small ? '-small' : ''})`} />
-          ))}
-          <LabelList dataKey="growth_pct" position="right" formatter={formatGrowth} fill="var(--text-primary)" fontSize={12} />
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  )
-}
-
-export function BotShareChart({ rows }) {
-  return (
-    <ResponsiveContainer width="100%" height={240}>
-      <BarChart data={rows} margin={{ top: 20, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid vertical={false} stroke="var(--grid)" />
-        <XAxis dataKey="month" tickFormatter={formatMonth} tick={tick} axisLine={axisLine} tickLine={false} />
-        <YAxis tickFormatter={(v) => `${v}%`} tick={tick} axisLine={false} tickLine={false} width={44} />
-        <Tooltip
-          cursor={{ fill: 'var(--hover)' }}
-          content={({ active, payload }) => {
-            const row = payload?.[0]?.payload
-            return active && row ? (
-              <TooltipBox
-                title={`${formatMonth(row.month)} 2025`}
-                rows={[
-                  { label: 'of all events', value: formatPercent(row.events_share_pct) },
-                  { label: 'of opened pull requests', value: formatPercent(row.opened_prs_share_pct) },
-                  { label: 'bot events', value: formatNumber(row.events) },
-                ]}
-              />
-            ) : null
-          }}
-        />
-        <Bar dataKey="events_share_pct" fill="var(--series-1)" barSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-      </BarChart>
-    </ResponsiveContainer>
+    <ol className="bot-months">
+      {rows.map((r) => (
+        <li key={r.month}>
+          <span className="num">{Math.round(r.events_share_pct)}%</span>
+          <span className="column" style={{ '--part': r.events_share_pct / most }} />
+          <span>{formatMonth(r.month)}</span>
+        </li>
+      ))}
+    </ol>
   )
 }

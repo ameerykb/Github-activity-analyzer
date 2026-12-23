@@ -109,7 +109,7 @@ python -m pytest backend/tests
 - **The files have about a third fewer events from June.** The data source started missing many more events on 23 May 2025. See [below](#why-are-there-fewer-events-from-june). Compare shares (%), not raw counts.
 - **Language means the main language of the repository**, not the language of the code in the pull request. Between 12% and 13% of the pull requests opened by people have no language. They are counted as "Unknown" and are not shown on the charts.
 - **The bot rule is simple.** An account is a bot if its name ends in `[bot]`, or if it is one of the Amazon test accounts, like `aws-aemilia-pdx`. Many other scripts run under normal accounts, so the real share of automatic activity is higher.
-- **Languages with fewer than 500 opened pull requests** in the two periods together are left out of the growth charts. Languages with fewer than 1,000 are shown in a fainter color with a star (*), because their change may be chance.
+- **Languages with fewer than 500 opened pull requests** in the two periods together are left out of the growth charts. Languages with fewer than 1,000 are shown with a striped bar and a star (*), because their change may be chance.
 
 ## Why are there fewer events from June?
 

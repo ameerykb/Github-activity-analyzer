@@ -1,5 +1,7 @@
 async function get(path) {
-  const response = await fetch(`/api${path}`)
+  const response = await fetch(`/api${path}`).catch(() => {
+    throw new Error('The server did not answer. Check that it is running, then try again.')
+  })
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     throw new Error(typeof body?.detail === 'string' ? body.detail : 'The server had a problem.')
