@@ -4,7 +4,9 @@ Which programming languages are growing on GitHub? Which projects do the most pe
 
 This project answers those questions with a sample of public GitHub events from January to September 2025. It downloads the raw data, cleans it, works out the numbers, and shows them on a small dashboard.
 
-![The dashboard, showing people only](docs/dashboard-people.png)
+![The dashboard, with the main finding at the top and a chart of language trends below it](docs/dashboard-people.png)
+
+The main finding is at the top of the page. Click a language to highlight it in the charts, or switch bots on to see how much they change the results.
 
 ## What I found
 
@@ -14,11 +16,13 @@ The sample has 7,539,220 events and 263,138 newly opened pull requests. The lang
 - **Python is growing, and AI coding tools are a big part of it.** Comparing January–March with July–September, Python went from 12.3% to 14.3%. Without pull requests that look like they come from AI coding tools, it only reaches 13.1%.
 - **Java and Go lost share.** Java went from 8.0% to 6.3%, and Go from 4.7% to 3.8%. This held in every check I made.
 - **Bots do a lot.** They made 30.1% of all events and opened 39.9% of the pull requests.
-- **One bot can change the whole picture.** On 10 September, Dependabot opened 13,865 pull requests in JavaScript repositories in a single hour. With bots included, JavaScript jumps from 10.1% in August to 41.8% in September. Without bots, it stays between 11% and 13% all year. This is why the dashboard starts with bots switched off.
+- **One bot can change the whole picture.** On 10 September, Dependabot opened 13,865 pull requests in JavaScript repositories in a single hour. With bots included, JavaScript jumps from 10.1% in August to 41.8% in September. Without bots, it stays between 11% and 13% from January to September. This is why the dashboard starts with bots switched off.
 - **Hidden test accounts can fool you too.** At first, HTML looked like the fastest growing language. But about half of its pull requests came from 21 accounts that Amazon uses for automatic tests. They now count as bots, and HTML has a share of about 5%, not 10%.
 - **The "busiest" repositories are mostly scripts.** When repositories are ranked by number of events, 19 of the top 20 have only one user. Ranked by different users, the top three are `llvm/llvm-project`, `NixOS/nixpkgs` and `home-assistant/core`.
 
-![The dashboard with bots included](docs/dashboard-with-bots.png)
+With bots switched on, the headline and the charts change:
+
+![The dashboard with bots included, where JavaScript jumps in September](docs/dashboard-with-bots.png)
 
 ## How it works
 
@@ -109,7 +113,7 @@ python -m pytest backend/tests
 - **The files have about a third fewer events from June.** The data source started missing many more events on 23 May 2025. See [below](#why-are-there-fewer-events-from-june). Compare shares (%), not raw counts.
 - **Language means the main language of the repository**, not the language of the code in the pull request. Between 12% and 13% of the pull requests opened by people have no language. They are counted as "Unknown" and are not shown on the charts.
 - **The bot rule is simple.** An account is a bot if its name ends in `[bot]`, or if it is one of the Amazon test accounts, like `aws-aemilia-pdx`. Many other scripts run under normal accounts, so the real share of automatic activity is higher.
-- **Languages with fewer than 500 opened pull requests** in the two periods together are left out of the growth charts. Languages with fewer than 1,000 are shown with a striped bar and a star (*), because their change may be chance.
+- **Small languages can change by chance.** The lists of growing and shrinking languages compare January–March with July–September. A language needs at least 500 opened pull requests in those months to be listed. If it has fewer than 1,000, it gets a striped bar and a star (*).
 
 ## Why are there fewer events from June?
 
@@ -150,7 +154,7 @@ These are the changes in share, for people only:
 | JavaScript | +3% | +2% | +2% | +8% | No clear change |
 
 - **Python's jump is at the same time as the data problem, but AI tools explain much of it.** Pull requests from branches starting with `codex/`, the name OpenAI's Codex tool uses, went from 0% in May to 12.1% in June. Many of them are in Python. Without AI tools, Python's growth falls from 17% to 7%.
-- **Smaller languages are too close to call.** HCL, Dart, Vue and Swift are on the growth chart with a star (*). They have few pull requests, and their changes are not the same across the four hours of the day, so they may be chance.
+- **Smaller languages are too close to call.** HCL, Dart, Vue and Swift are in the list of growing languages, but with a star (*). They have few pull requests, and their changes are not the same across the four hours of the day, so they may be chance.
 - **Ruby, C and Jupyter Notebook also lost share**, by 26%, 18% and 15%. They fell in all four hours of the day.
 
 I made these checks once, by hand. They are not part of the workflow. The dashboard leaves out the Amazon test accounts when bots are off, but it still includes pull requests made with AI tools.
@@ -158,3 +162,9 @@ I made these checks once, by hand. They are not part of the workflow. The dashbo
 ## Data
 
 The data comes from [GH Archive](https://www.gharchive.org/), which records public GitHub events. I only use data from before October 2025.
+
+## License
+
+The code is under the [MIT License](LICENSE).
+
+The dashboard uses two free fonts, Gabarito and Atkinson Hyperlegible Next. Both are under the SIL Open Font License, and their license files are in [`frontend/public/licenses`](frontend/public/licenses).

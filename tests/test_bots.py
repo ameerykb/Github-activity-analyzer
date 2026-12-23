@@ -11,18 +11,19 @@ BOTS = [
     "amplify-github-test-hkg",
 ]
 
+# All of these names are made up.
 PEOPLE = [
     None,
-    "alice",
-    "robot",
-    "bot",
-    "dependabot",
+    "example-person",
+    "example-robot",
+    "example-bot",
+    "dependabot-example",
     "my[bot]name",
-    # Made-up names that contain "aemilia" by chance, as a person's name can.
+    # Names that contain "aemilia" by chance, as a person's name can.
     "mayaemilia-example",
     "NoraEmiliano-Example",
-    # Another Amazon account, but not one of the test accounts.
-    "aws-cdk-automation",
+    # Looks like an Amazon account, but not one of the test accounts.
+    "aws-build-example",
     # Close to the Amazon test accounts, but not the same.
     "aws-aemilia-pdx2",
     "aws-aemilia-smith",
