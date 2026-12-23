@@ -4,13 +4,16 @@ import { colorOf, useDashboard } from './data.js'
 import { formatNumber, formatPercent } from './format.js'
 import { BotSwitch, BotTable, ChangeTable, DependabotNote, GoodToKnow, Repos, SampleNote, TrendTable } from './parts.jsx'
 
+const round = (share) => Number(share.toFixed(1))
+
 // Pick a language to follow it through every chart.
 function LanguagePicker({ view, picked, onPick }) {
   const [first, last] = [view.months[0].shares, view.months.at(-1).shares]
   return (
     <ul className="picker wide" aria-label="Follow one language">
       {view.languages.map((name) => {
-        const points = last[name] - (first[name] ?? 0)
+        // Use the rounded shares, so the change matches the numbers people see.
+        const points = round(last[name]) - round(first[name] ?? 0)
         return (
           <li key={name}>
             <button type="button" aria-pressed={picked === name} onClick={() => onPick(picked === name ? null : name)} style={{ '--c': colorOf(name) }}>
@@ -60,7 +63,7 @@ export default function App() {
           <div className="top"><p className="brand">GitHub Activity Analyzer</p><BotSwitch checked={includeBots} onChange={setIncludeBots} /></div>
           <h1 aria-live="polite">{view.finding}</h1>
           <p className="totals">
-            Based on {formatNumber(view.overview.events)} events and {formatNumber(view.overview.opened_prs)} opened pull
+            Based on a sample of {formatNumber(view.overview.events)} events and {formatNumber(view.overview.opened_prs)} opened pull
             requests, January to September 2025.
           </p>
         </div>
@@ -84,7 +87,7 @@ export default function App() {
         <div className="stack">
           <section className="gains">
             <h2>Growing fastest</h2>
-            <p className="note">Change in share, Jan–Mar to Jul–Sep. Very small languages are left out. {view.who}</p>
+            <p className="note">Change in share, Jan–Mar to Jul–Sep, worked out before rounding. Very small languages are left out. {view.who}</p>
             <Changes rows={view.growing} max={max} spotlight={inChanges(view.growing)} />
             <SmallNote rows={view.growing} />
             <ChangeTable rows={view.growing} />

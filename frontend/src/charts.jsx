@@ -86,7 +86,6 @@ export function TrendChart({ view, height = 380, spotlight = null }) {
   )
 }
 
-const digits = (r) => (r.early_share_pct < 1 ? 2 : 1)
 // One row per language: name, bar, change, and the two shares it comes from.
 export function Changes({ rows, max, spotlight }) {
   return (
@@ -96,7 +95,7 @@ export function Changes({ rows, max, spotlight }) {
           <span className="name">{r.language}{r.is_small && ' *'}</span>
           <span className="bar-box"><span className="bar" style={{ width: `${(100 * Math.abs(r.growth_pct)) / max}%` }} /></span>
           <span className="num change">{formatGrowth(r.growth_pct)}</span>
-          <span className="num shares">{formatPercent(r.early_share_pct, digits(r))} to {formatPercent(r.late_share_pct, digits(r))}</span>
+          <span className="num shares">{formatPercent(r.early_share_pct, 2)} to {formatPercent(r.late_share_pct, 2)}</span>
         </li>
       ))}
     </ul>

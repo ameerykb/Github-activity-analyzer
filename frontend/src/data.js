@@ -25,7 +25,7 @@ function findMain(months, includeBots) {
   const top = Object.entries(last.shares).sort((a, b) => b[1] - a[1])[0][0]
   const share = (row) => formatPercent(row.shares[top] ?? 0)
   if (includeBots) {
-    return `With bots counted, ${top} jumps from ${share(before)} to ${share(last)} of new pull requests in ${nameMonth(last.month)}, because of one bot.`
+    return `With bots counted, ${top} jumps from ${share(before)} of new pull requests in ${nameMonth(before.month)} to ${share(last)} in ${nameMonth(last.month)}, because of one bot.`
   }
   return `${top} leads new pull requests, and its share grew from ${share(first)} in ${nameMonth(first.month)} to ${share(last)} in ${nameMonth(last.month)}.`
 }

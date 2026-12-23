@@ -29,7 +29,7 @@ a { color: var(--link); text-underline-offset: 0.18em; }
 .tooltip-row i { width: 12px; height: 3px; border-radius: 2px; }
 .tooltip-row .num { margin-left: auto; padding-left: 16px; }
 
-.changes li { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 3.4em 8.2em; align-items: center; gap: 0 12px; padding: 7px 0; transition: opacity 0.2s; }
+.changes li { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 3.4em 8.6em; align-items: center; gap: 0 12px; padding: 7px 0; transition: opacity 0.2s; }
 .changes .bar-box { height: 14px; }
 .changes .bar { display: block; height: 100%; background: var(--c); border-radius: 0 3px 3px 0; transition: width 0.4s ease-out; }
 /* Small languages: faint stripes instead of a solid bar. */
